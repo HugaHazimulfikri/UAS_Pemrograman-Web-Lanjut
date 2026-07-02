@@ -75,6 +75,13 @@
                             </div>
                         </div>
 
+                        <!-- Input Kode Voucher -->
+                        <div class="mb-4">
+                            <label for="voucher_code" class="form-label fw-bold">Kode Voucher</label>
+                            <input type="text" class="form-control" name="voucher_code" id="voucher_code" placeholder="Contoh: FLASH10" value="<?= old('voucher_code') ?>">
+                            <div class="form-text text-muted">Tersedia: FLASH10 (10%), FLASH15 (15%), MEMBER20 (20%)</div>
+                        </div>
+
                         <!-- Tombol Submit -->
                         <div class="d-grid">
                             <button type="submit" class="btn btn-primary btn-lg">
@@ -130,6 +137,26 @@
                     </div>
 
                     <div class="d-flex justify-content-between mb-2 text-dark">
+                        <span>Diskon Voucher</span>
+                        <strong id="diskon_voucher_display" class="text-danger">- Rp 0</strong>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-2 text-dark">
+                        <span>PPN (11%)</span>
+                        <strong id="ppn_display" class="text-dark">Rp 0</strong>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-2 text-dark">
+                        <span>Biaya Admin</span>
+                        <strong id="biaya_admin_display" class="text-dark">Rp 0</strong>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-2 text-dark border-top pt-2 border-secondary">
+                        <span class="fw-bold">Subtotal (+PPN+Admin-Voucher)</span>
+                        <strong id="subtotal_after_display" class="fw-bold text-dark">Rp 0</strong>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-2 text-dark">
                         <span>Ongkos Kirim</span>
                         <strong id="ongkir_display" class="text-success">Rp 0</strong>
                     </div>
@@ -137,7 +164,7 @@
                     <hr class="border-secondary">
 
                     <div class="d-flex justify-content-between mb-3 align-items-center text-dark">
-                        <span class="fw-bold">Total Pembayaran</span>
+                        <span class="fw-bold">Grand Total (incl. Ongkir)</span>
                         <strong id="grand_total_display" class="fs-4 text-primary">Rp <?= number_format($total, 0, ',', '.') ?></strong>
                     </div>
 
@@ -243,10 +270,56 @@ $(document).ready(function() {
     function updateGrandTotal() {
         var subtotal = parseFloat($('#subtotal').val()) || 0;
         var ongkir = parseFloat($('#ongkir').val()) || 0;
-        var grandTotal = subtotal + ongkir;
 
+        // PPN (11%)
+        var ppn = 0.11 * subtotal;
+
+        // Biaya Admin
+        var adminRate = 0;
+        if (subtotal <= 20000000) {
+            adminRate = 0.006;
+        } else if (subtotal <= 40000000) {
+            adminRate = 0.008;
+        } else {
+            adminRate = 0.01;
+        }
+        var biayaAdmin = adminRate * subtotal;
+        var adminPercentText = (adminRate * 100).toFixed(1) + '%';
+
+        // Diskon Voucher
+        var voucherCode = $('#voucher_code').val().trim().toUpperCase();
+        var discountRate = 0;
+        if (voucherCode === 'FLASH10') {
+            discountRate = 0.10;
+        } else if (voucherCode === 'FLASH15') {
+            discountRate = 0.15;
+        } else if (voucherCode === 'MEMBER20') {
+            discountRate = 0.20;
+        }
+        var diskonVoucher = discountRate * subtotal;
+        var discountPercentText = discountRate > 0 ? '(' + (discountRate * 100) + '%)' : '';
+
+        // Subtotal setelah PPN, biaya admin, voucher
+        var subtotalAfter = subtotal - diskonVoucher + ppn + biayaAdmin;
+
+        // Grand Total
+        var grandTotal = subtotalAfter + ongkir;
+
+        // Perbarui tampilan
+        $('#diskon_voucher_display').text('- Rp ' + new Intl.NumberFormat('id-ID').format(diskonVoucher) + ' ' + discountPercentText);
+        $('#ppn_display').text('Rp ' + new Intl.NumberFormat('id-ID').format(ppn));
+        $('#biaya_admin_display').text('Rp ' + new Intl.NumberFormat('id-ID').format(biayaAdmin) + ' (' + adminPercentText + ')');
+        $('#subtotal_after_display').text('Rp ' + new Intl.NumberFormat('id-ID').format(subtotalAfter));
         $('#grand_total_display').text('Rp ' + new Intl.NumberFormat('id-ID').format(grandTotal));
     }
+
+    // Trigger update ketika voucher diinput
+    $('#voucher_code').on('input keyup change', function() {
+        updateGrandTotal();
+    });
+
+    // Inisialisasi perhitungan pertama kali
+    updateGrandTotal();
 });
 </script>
 <?= $this->endSection() ?>

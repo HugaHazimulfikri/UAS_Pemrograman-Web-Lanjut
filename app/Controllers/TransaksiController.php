@@ -106,7 +106,15 @@ class TransaksiController extends BaseController
         
         $ongkir = (double) ($this->request->getPost('ongkir') ?? 0.0);
         $subtotal = (double) ($this->request->getPost('total_harga') ?? 0.0);
-        $totalHarga = $subtotal + $ongkir;
+        
+        // Load TransaksiHelper and calculate values
+        helper('TransaksiHelper');
+        $voucherCode = $this->request->getPost('voucher_code') ?? '';
+        $ppn = hitung_ppn($subtotal);
+        $biayaAdmin = hitung_biaya_admin($subtotal);
+        $diskonVoucher = hitung_diskon_voucher($subtotal, $voucherCode);
+        
+        $totalHarga = $subtotal - $diskonVoucher + $ppn + $biayaAdmin + $ongkir;
 
         $db = \Config\Database::connect();
         $db->transBegin();
@@ -117,11 +125,15 @@ class TransaksiController extends BaseController
             $productModel = new ProductModel();
 
             $transactionModel->save([
-                'username'    => $username,
-                'total_harga' => $totalHarga,
-                'alamat'      => $alamat,
-                'ongkir'      => $ongkir,
-                'status'      => 0
+                'username'       => $username,
+                'total_harga'    => $totalHarga,
+                'alamat'         => $alamat,
+                'ongkir'         => $ongkir,
+                'status'         => 0,
+                'ppn'            => $ppn,
+                'biaya_admin'    => $biayaAdmin,
+                'voucher_code'   => !empty($voucherCode) ? $voucherCode : null,
+                'diskon_voucher' => $diskonVoucher
             ]);
             $transactionId = $transactionModel->insertID();
 
