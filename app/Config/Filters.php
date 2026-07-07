@@ -35,7 +35,8 @@ class Filters extends BaseFilters
         'pagecache'     => PageCache::class,
         'performance'   => PerformanceMetrics::class,
         'auth'          => \App\Filters\Auth::class,
-        'redirect'      => \App\Filters\Redirect::class
+        'redirect'      => \App\Filters\Redirect::class,
+        'admin'         => \App\Filters\AdminAuth::class
     ];
 
     /**

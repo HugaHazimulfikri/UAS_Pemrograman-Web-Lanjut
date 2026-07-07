@@ -16,7 +16,13 @@ class TransaksiController extends BaseController
     {
         $cart = new Cart();
         
-        if (empty($cart->contents())) {
+        // Jika baru saja menyelesaikan checkout (terdapat flashdata success),
+        // biarkan keranjang belanja kosong. Jika tidak, isi dengan default item.
+        if (session()->getFlashdata('success')) {
+            $cart->destroy();
+        } else {
+            $cart->destroy();
+            
             $productModel = new ProductModel();
             $products = $productModel->findAll();
             if (!empty($products)) {
@@ -24,18 +30,9 @@ class TransaksiController extends BaseController
                     'id'     => $products[0]['id'],
                     'name'   => $products[0]['nama'],
                     'price'  => $products[0]['harga'],
-                    'qty'    => 1,
+                    'qty'    => 3,
                     'weight' => 500
                 ]);
-                if (isset($products[1])) {
-                    $cart->add([
-                        'id'     => $products[1]['id'],
-                        'name'   => $products[1]['nama'],
-                        'price'  => $products[1]['harga'],
-                        'qty'    => 2,
-                        'weight' => 300
-                    ]);
-                }
             }
         }
 
@@ -170,7 +167,7 @@ class TransaksiController extends BaseController
             } else {
                 $db->transCommit();
                 $cart->destroy();
-                return redirect()->to(base_url('keranjang'))->with('success', 'Transaksi berhasil dibuat! Silakan bayar pesanan Anda.');
+                return redirect()->to(base_url('keranjang'))->with('success', 'Pesanan anda berhasil dibuat');
             }
 
         } catch (\Exception $e) {
@@ -181,6 +178,7 @@ class TransaksiController extends BaseController
 
     public function history()
     {
+        helper('number');
         $username = session()->get('username');
 
         $transactionModel = new TransactionModel();

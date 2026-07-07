@@ -31,7 +31,8 @@ class ProdukController extends BaseController
         $dataForm = [
             'nama' => $this->request->getPost('nama'),
             'harga' => $this->request->getPost('harga'),
-            'jumlah' => $this->request->getPost('jumlah') 
+            'jumlah' => $this->request->getPost('jumlah'),
+            'foto' => null
         ];
 
         if ($dataFoto && $dataFoto->isValid()) {
@@ -60,6 +61,8 @@ class ProdukController extends BaseController
             if ($dataProduk && $dataProduk['foto'] != '' && file_exists("img/" . $dataProduk['foto'])) {
                 unlink("img/" . $dataProduk['foto']);
             }
+
+            $dataForm['foto'] = null;
 
             $dataFoto = $this->request->getFile('foto');
 

@@ -14,7 +14,7 @@ $routes->post('login', 'AuthController::login', ['filter' => 'redirect']);
 $routes->get('logout', 'AuthController::logout');
 
 // Grouping Route Produk (Lebih rapi dan bersih)
-$routes->group('produk', ['filter' => 'auth'], function ($routes) {
+$routes->group('produk', ['filter' => 'admin'], function ($routes) {
     $routes->get('', 'ProdukController::index');
     $routes->post('', 'ProdukController::create');
     $routes->post('edit/(:any)', 'ProdukController::edit/$1');

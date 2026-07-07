@@ -32,6 +32,7 @@ class Product extends Migration
             'foto' => [
                 'type' => 'VARCHAR',
                 'constraint' => 255,
+                'null' => TRUE,
             ],
             'created_at' => [
                 'type' => 'datetime',
